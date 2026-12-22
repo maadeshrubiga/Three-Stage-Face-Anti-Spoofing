@@ -1,0 +1,19 @@
+Live Analysis Report: report_20261221_113113_835072
+========================================
+Verdict: LIVE PERSON (LIVE / BONAFIDE)
+Liveness Confidence: 97.6%
+Authentication Result: UNAUTHORIZED
+Account Match: Unauthorized Person Detected (Account Identity NOT Matched)
+Matched Identity: Naveenkumar (Similarity: 11.4%)
+Note: Face resembles another DB record (Maadesh (DB Record #4)), NOT the signed-in owner.
+------------------------------
+Metrics (Avg of 30 frames):
+  - Blur Score: 48.57 (Target > 50)
+  - FFT Ratio: 0.2652 (Target < 0.35)
+  - FFT Moire Peak: 19.99 (Target < 22.0)
+  - Model S2 Score: 0.9620 (Target > 0.5)
+  - Stage 3 Temporal: ROI Diff=4.32, Landmark Var=0.0188, Yaw Range=0.1178
+------------------------------
+Breakdown:
+  - Frames Processed: 30
+  - Stage 1 (Face) Avg: 0.6691

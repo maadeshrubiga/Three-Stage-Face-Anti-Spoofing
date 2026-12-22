@@ -1,0 +1,15 @@
+Live Analysis Report: report_20261031_104025_295266
+========================================
+Verdict: LIVE PERSON
+Confidence: 65.6%
+Account Match: Account Owner Matched (Registered Owner 4)
+Matched Identity: Registered Owner 4 (Similarity: 97.2%)
+------------------------------
+Metrics (Avg of 31 frames):
+  - Blur Score: 143.81 (Target > 50)
+  - FFT Ratio: 0.2799 (Target < 0.35)
+  - Model S2 Score: 0.0072 (Target > 0.5)
+------------------------------
+Breakdown:
+  - Frames Processed: 31
+  - Stage 1 (Face) Avg: 0.0000 (Target > 0.85, < 0.10 is Spoof)

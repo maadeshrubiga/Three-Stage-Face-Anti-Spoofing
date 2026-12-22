@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Face Authentication Payment</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -17,18 +18,72 @@
         <div class="bubble"></div>
         <div class="bubble"></div>
     </div>
+    <div id="toastNotification" class="toast-notification" style="display:none;" role="alert"></div>
     <div class="container">
+        <nav class="app-nav" aria-label="Account navigation">
+            <span>Signed in as <strong>{{ username }}</strong></span>
+            <a href="{{ url_for('profile') }}">Profile &amp; bank details</a>
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="link-button" type="submit">Sign out</button>
+            </form>
+        </nav>
         <h1>Face Authentication Payment</h1>
 
         <section class="payment-workflow" aria-labelledby="payment-title">
-            <h2 id="payment-title">Payment flow (simulation)</h2>
+            <h2 id="payment-title">Payment flow</h2>
+
+            <div class="enrolled-owner-bar">
+                {% if enrolled_face %}
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <img src="/static/registered_faces/{{ enrolled_face.image_filename }}"
+                         alt="Enrolled account owner"
+                         style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #2e7d32;">
+                    <span>Enrolled Owner: <strong>{{ enrolled_face.name }}</strong> (Record #{{ enrolled_face.id }})</span>
+                </div>
+                {% else %}
+                <span style="color:#b71c1c; font-weight:600;">No face enrolled yet for this account. <a href="{{ url_for('profile') }}">Enroll your face on Profile</a> before authenticating payments.</span>
+                {% endif %}
+                <span style="font-size:0.85em; color:#546e7a;">
+                    Email alerts: <strong>{{ "Configured" if alert_config and alert_config.email_configured else "Not configured" }}</strong>
+                </span>
+            </div>
+
             <ol class="flow-steps" aria-label="Payment authentication steps">
                 <li id="step-payment" class="active">Payment details</li>
-                <li id="step-pin">Test PIN</li>
-                <li id="step-face">Face liveness</li>
+                <li id="step-face">Face authentication</li>
                 <li id="step-review">Payment review</li>
-                <li id="step-complete">Simulation complete</li>
+                <li id="step-complete">Payment complete</li>
             </ol>
+
+            <!-- 5 Separate Security Status Cards -->
+            <div class="status-cards-grid" aria-label="Authentication status cards">
+                <div id="card-identity" class="status-card status-orange">
+                    <div class="status-card-label">Face Identity Matching</div>
+                    <div id="val-identity" class="status-card-value">PENDING</div>
+                    <div id="sub-identity" class="status-card-sub">Waiting for camera capture</div>
+                </div>
+                <div id="card-liveness" class="status-card status-orange">
+                    <div class="status-card-label">Liveness Detection</div>
+                    <div id="val-liveness" class="status-card-value">PENDING</div>
+                    <div id="sub-liveness" class="status-card-sub">3-stage verification ready</div>
+                </div>
+                <div id="card-confidence" class="status-card status-orange">
+                    <div class="status-card-label">Liveness Confidence</div>
+                    <div id="val-confidence" class="status-card-value">--</div>
+                    <div id="sub-confidence" class="status-card-sub">Model &amp; temporal score</div>
+                </div>
+                <div id="card-payment" class="status-card status-orange">
+                    <div class="status-card-label">Payment Authentication</div>
+                    <div id="val-payment" class="status-card-value">PENDING</div>
+                    <div id="sub-payment" class="status-card-sub">Awaiting verification</div>
+                </div>
+                <div id="card-alert" class="status-card status-orange">
+                    <div class="status-card-label">Security Alert Status</div>
+                    <div id="val-alert" class="status-card-value">STANDBY</div>
+                    <div id="sub-alert" class="status-card-sub">Monitoring active</div>
+                </div>
+            </div>
 
             <form id="paymentForm" class="payment-form">
                 <label for="receiver">Receiver</label>
@@ -40,30 +95,26 @@
                     <input id="amount" name="amount" type="number" min="1" max="1000000" step="0.01" required
                         placeholder="0.00">
                 </div>
-                <button type="submit">Continue</button>
-            </form>
-
-            <form id="pinForm" class="payment-form" hidden>
-                <p>Confirm the payment details: <strong id="paymentSummary"></strong></p>
-                <label for="flowPin">Test PIN (4–6 digits; not sent or stored)</label>
-                <input id="flowPin" name="flowPin" type="password" inputmode="numeric" autocomplete="off"
-                    pattern="[0-9]{4,6}" minlength="4" maxlength="6" required placeholder="Enter a fake PIN">
-                <button type="submit">Continue to face check</button>
+                <button type="submit">Continue to Face Check</button>
             </form>
 
             <div id="faceStep" class="face-step" hidden>
-                <p>Capture a face photo followed by a short camera clip for the existing anti-spoofing model. The model checks liveness only;
-                    account-owner face recognition is not implemented.</p>
-                <button id="paymentFaceBtn" type="button" onclick="runPaymentFaceCheck()">
-                    Capture Face Photo + Video
-                </button>
+                <p>Authenticating payment for: <strong id="paymentSummary"></strong></p>
                 <div id="paymentFaceStatus" class="status-box" role="status" aria-live="polite">
-                    Camera permission is required to continue.
+                    Starting automatic face verification...
+                </div>
+                <div style="margin-top: 10px; display:flex; gap:10px; flex-wrap:wrap;">
+                    <button id="paymentFaceBtn" type="button" onclick="runPaymentFaceCheck()">
+                        Retry Face Verification
+                    </button>
+                    <button type="button" class="secondary-btn" onclick="resetPaymentFlow()">
+                        Edit Payment Details
+                    </button>
                 </div>
             </div>
 
             <div id="paymentDecision" class="payment-decision" role="status" aria-live="polite" hidden>
-                <p id="paymentDecisionMessage"></p>
+                <div id="paymentDecisionMessage"></div>
                 <button id="paymentNextBtn" type="button" onclick="showPaymentReview()" hidden>
                     Continue to payment review
                 </button>
@@ -71,25 +122,26 @@
 
             <div id="paymentReview" class="payment-review" hidden>
                 <div id="paymentReviewDetails">
-                    <h3>Review payment</h3>
+                    <h3 id="paymentReviewTitle">Payment review</h3>
                     <p id="paymentReviewSummary"></p>
-                    <p>This is a simulation only. Selecting the button will not contact a bank or move money.</p>
-                    <button type="button" onclick="completePaymentSimulation()">Complete payment simulation</button>
+                    <button id="completePaymentBtn" type="button" onclick="completePayment()">Complete payment</button>
                 </div>
                 <section id="paymentReceipt" class="payment-receipt" aria-labelledby="receiptTitle" hidden>
-                    <p class="receipt-label">SIMULATION RECEIPT · NOT A BANK TRANSACTION</p>
+                    <p class="receipt-label">VERIFIED UPI PAYMENT RECEIPT</p>
                     <h3 id="receiptTitle">Payment receipt</h3>
                     <div class="receipt-total">
                         <span>Amount</span>
                         <strong id="receiptAmount"></strong>
                     </div>
                     <dl>
+                        <div><dt>Verified account owner</dt><dd id="receiptAccountOwner"></dd></div>
                         <div><dt>Paid to</dt><dd id="receiptReceiver"></dd></div>
                         <div><dt>Date</dt><dd id="receiptDate"></dd></div>
-                        <div><dt>Receipt reference</dt><dd id="receiptReference"></dd></div>
-                        <div><dt>Status</dt><dd>Simulation completed</dd></div>
+                        <div><dt>Reference ID</dt><dd id="receiptReference"></dd></div>
+                        <div><dt>Status</dt><dd>Payment authorized &amp; completed</dd></div>
                     </dl>
                     <button id="printReceiptBtn" type="button" onclick="window.print()">Print / Save receipt</button>
+                    <button type="button" class="secondary-btn" onclick="resetPaymentFlow()">New Payment</button>
                 </section>
             </div>
         </section>
@@ -98,33 +150,24 @@
             <!-- Camera Section -->
             <div class="camera-section">
                 <h2>Face Capture Camera</h2>
-                <video id="webcam" autoplay playsinline></video>
+                <video id="webcam" autoplay playsinline muted></video>
                 <div id="status" class="status-box">Ready</div>
-                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px; flex-wrap: wrap;">
                     <button id="startBtn" onclick="startCapture()">Analyze Camera (60 Frames)</button>
                     <button id="liveBtn" onclick="toggleLive()" style="background-color: #2e8bc0; color: white;">Start Live Mode</button>
+                    <button id="retryCamBtn" onclick="initCamera()" style="display: none; background-color: #68756e; color: white;">Retry Camera</button>
                 </div>
-                <div style="font-size: 0.8em; color: #888; margin-top: 10px;">Requires Camera Access</div>
-            </div>
+                <div style="font-size: 0.8em; color: #888; margin-top: 10px;">
+                    Requires Camera Access · Multi-angle capture supported (look center, slight turn, natural blink)
+                </div>
 
-            <!-- Video Upload Section -->
-            <div class="camera-section">
-                <div class="camera-section">
-                    <h2>Upload Video</h2>
-                    <div id="dropZoneContainer">
-                        <input type="file" id="videoInput" accept=".mp4,.avi,.mov,.mkv,.webm,video/*"
-                            style="display: none;">
-                        <div id="dropZone" role="button" tabindex="0" aria-label="Choose a video file or drop one here"
-                            style="cursor: pointer;">
-                            <div style="font-size: 3em; margin-bottom: 10px;">📁</div>
-                            <div id="selectedFileName">Click to select or drag a video file</div>
-                            <div style="font-size: 0.8em; color: #888; margin-top: 10px;">Supported: MP4, AVI, MOV, MKV,
-                                WebM</div>
-                        </div>
-                    </div>
+                <div id="dropZone" tabindex="0" style="margin-top: 18px; padding: 20px; cursor: pointer;">
+                    <p style="margin: 0; font-weight: 600;">Upload Recorded Video for Spoof Check</p>
+                    <p id="selectedFileName" style="margin: 6px 0 0; font-size: 0.85em; color: #68756e;">Click or drop .mp4 / .avi / .mov / .webm</p>
+                    <input type="file" id="videoInput" accept="video/*">
                 </div>
-                <div id="videoStatus" class="status-box">No video selected</div>
-                <button id="uploadBtn" onclick="uploadVideo()" disabled>Analyze Video</button>
+                <div id="videoStatus" style="margin-top: 8px; font-size: 0.9em;"></div>
+                <button id="uploadBtn" type="button" onclick="uploadVideo()" disabled style="margin-top: 10px;">Analyze Video</button>
             </div>
 
             <!-- Results Section -->
@@ -141,15 +184,19 @@
                         <div class="metric-val" id="score-fft">--</div>
                     </div>
                     <div class="metric-card">
-                        <div>Confidence</div>
+                        <div>Liveness Confidence</div>
                         <div class="metric-val" id="score-conf">--</div>
                     </div>
                 </div>
 
                 <div class="gallery">
                     <div style="text-align: center;">
-                        <p>Sample Frame</p>
-                        <img id="img-sample" src="" alt="Sample" style="display:none;">
+                        <p>Live Frame</p>
+                        <img id="img-sample" src="" alt="Live Sample" style="display:none;">
+                    </div>
+                    <div id="matched-owner-container" style="text-align: center; display:none;">
+                        <p id="matched-owner-title">Matched Owner</p>
+                        <img id="img-matched" src="" alt="Matched Owner" style="display:none;">
                     </div>
                     <div style="text-align: center;">
                         <p>FFT Spectrum</p>
@@ -161,12 +208,130 @@
                 <pre id="report-text">Waiting for analysis...</pre>
             </div>
         </div>
+
+        <section class="audit-section" aria-labelledby="audit-title">
+            <h2 id="audit-title">Recent Authentication Activity</h2>
+            <div class="audit-table-wrap">
+                <table class="audit-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Payment</th>
+                            <th>Identity</th>
+                            <th>Liveness</th>
+                            <th>Confidence</th>
+                            <th>Result</th>
+                            <th>Email Alert</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditLogsBody">
+                        {% if recent_logs %}
+                            {% for log in recent_logs %}
+                            <tr>
+                                <td>{{ log.created_at }}</td>
+                                <td>{% if log.receiver %}₹{{ log.amount }} → {{ log.receiver }}{% else %}Camera Check{% endif %}</td>
+                                <td>{{ log.identity_status }}</td>
+                                <td>{{ log.liveness_status }}</td>
+                                <td>{{ log.liveness_confidence }}</td>
+                                <td>
+                                    <span class="badge-pill {% if log.auth_result == 'SUCCESS' %}badge-green{% elif log.auth_result in ['FAILED', 'UNAUTHORIZED'] %}badge-red{% else %}badge-orange{% endif %}">
+                                        {{ log.auth_result }}
+                                    </span>
+                                </td>
+                                <td>{{ log.alert_status }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="7" style="color:#68756e;">No verification attempts recorded yet.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
     <!-- Hidden Canvas for Capture -->
     <canvas id="captureCanvas" style="display:none;"></canvas>
 
     <script>
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+        // ================= AUDIO ALERT & NOTIFICATION SYSTEM =================
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSuccessSound() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const start = now + idx * 0.1;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0, start);
+                    gain.gain.linearRampToValueAtTime(0.22, start + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.3);
+                });
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function playAlertSound() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                [350, 280, 220].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const start = now + idx * 0.22;
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.32, start);
+                    gain.gain.exponentialRampToValueAtTime(0.01, start + 0.2);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.2);
+                });
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function showNotification(message, type) {
+            const toast = document.getElementById('toastNotification');
+            if (!toast) return;
+            toast.className = `toast-notification ${type}`;
+            toast.textContent = (type === 'success' ? '✔ ' : '🚨 ') + message;
+            toast.style.display = 'flex';
+            toast.style.opacity = '1';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => { toast.style.display = 'none'; }, 400);
+            }, 5000);
+        }
+
         const video = document.getElementById('webcam');
         const startBtn = document.getElementById('startBtn');
         const statusDiv = document.getElementById('status');
@@ -178,15 +343,142 @@
         let isLive = false;
         let isProcessingLive = false;
         let paymentDetails = null;
+        let paymentCompletionAllowed = false;
+        let paymentOwnerName = '';
 
         const paymentForm = document.getElementById('paymentForm');
-        const pinForm = document.getElementById('pinForm');
         const faceStep = document.getElementById('faceStep');
         const paymentFaceBtn = document.getElementById('paymentFaceBtn');
         const paymentFaceStatus = document.getElementById('paymentFaceStatus');
         const paymentDecision = document.getElementById('paymentDecision');
         const paymentReview = document.getElementById('paymentReview');
         const paymentNextBtn = document.getElementById('paymentNextBtn');
+
+        function setCardState(cardPrefix, colorClass, valueText, subText) {
+            const card = document.getElementById(`card-${cardPrefix}`);
+            const val = document.getElementById(`val-${cardPrefix}`);
+            const sub = document.getElementById(`sub-${cardPrefix}`);
+            if (card) card.className = `status-card ${colorClass}`;
+            if (val) val.textContent = valueText;
+            if (sub) sub.textContent = subText;
+        }
+
+        function resetStatusCards() {
+            setCardState('identity', 'status-orange', 'PENDING', 'Waiting for camera capture');
+            setCardState('liveness', 'status-orange', 'PENDING', '3-stage verification ready');
+            setCardState('confidence', 'status-orange', '--', 'Model & temporal score');
+            setCardState('payment', 'status-orange', 'PENDING', 'Awaiting verification');
+            setCardState('alert', 'status-orange', 'STANDBY', 'Monitoring active');
+        }
+
+        function updateStatusCards(report) {
+            const isLiveVerdict = report.verdict === 'LIVE PERSON';
+            const isSpoofVerdict = report.verdict === 'SPOOF DETECTED';
+            const faceMatch = report.face_match || {};
+            const isMatched = Boolean(faceMatch.matched);
+            const alert = report.security_alert;
+            const emailStatus = alert && alert.notifications ? alert.notifications.email : '';
+
+            if (isMatched) {
+                setCardState('identity', 'status-green', 'SUCCESS', `${faceMatch.name} (${faceMatch.similarity})`);
+            } else if (faceMatch.detected) {
+                setCardState('identity', 'status-red', 'UNAUTHORIZED', faceMatch.other_db_match ? `Mismatch (${faceMatch.other_db_match})` : 'Unknown person');
+            } else {
+                setCardState('identity', 'status-orange', 'NO FACE', 'Center your face clearly');
+            }
+
+            if (isLiveVerdict) {
+                setCardState('liveness', 'status-green', 'LIVE / BONAFIDE', 'Genuine physical presence');
+                setCardState('confidence', 'status-green', report.confidence || '--', 'Genuine liveness confidence');
+            } else if (isSpoofVerdict) {
+                setCardState('liveness', 'status-red', 'SPOOF', 'Presentation attack detected');
+                setCardState('confidence', 'status-red', report.confidence || '--', 'Spoof risk score; separate from identity');
+            } else {
+                setCardState('liveness', 'status-orange', 'UNVERIFIED', report.quality_warning ? 'Low image quality' : 'Inconclusive');
+                setCardState('confidence', 'status-orange', report.confidence || '0.0%', 'Improve lighting and retry');
+            }
+
+            if (isMatched && isLiveVerdict) {
+                setCardState('payment', 'status-green', 'VERIFIED', 'Authorized to proceed');
+                setCardState('alert', 'status-green', 'CLEAR', 'No security threat');
+            } else if (isSpoofVerdict || (faceMatch.detected && !isMatched)) {
+                setCardState('payment', 'status-red', 'BLOCKED', 'Authentication failed');
+                if (alert && alert.email_sent) {
+                    setCardState('alert', 'status-red', 'SMTP ACCEPTED', 'Inbox/phone delivery not confirmed');
+                } else if (alert) {
+                    setCardState('alert', 'status-red', 'ALERT TRIGGERED', `Email: ${emailStatus || 'not sent'}`);
+                } else {
+                    setCardState('alert', 'status-red', 'BLOCKED', 'Suspicious attempt logged');
+                }
+            } else {
+                setCardState('payment', 'status-orange', 'BLOCKED', 'Pending verification');
+                setCardState('alert', 'status-orange', 'STANDBY', 'Retry verification');
+            }
+        }
+
+        function resetPaymentFlow() {
+            paymentDetails = null;
+            paymentCompletionAllowed = false;
+            paymentOwnerName = '';
+            paymentForm.hidden = false;
+            faceStep.hidden = true;
+            paymentDecision.hidden = true;
+            paymentReview.hidden = true;
+            paymentNextBtn.hidden = true;
+            document.getElementById('paymentReviewDetails').hidden = false;
+            document.getElementById('paymentReceipt').hidden = true;
+            setPaymentStep('step-payment');
+            resetStatusCards();
+        }
+
+        function waitForCameraFrame(timeoutMs = 5000) {
+            return new Promise((resolve, reject) => {
+                let timeoutId;
+                const cleanup = () => {
+                    clearTimeout(timeoutId);
+                    video.removeEventListener('loadeddata', checkReady);
+                    video.removeEventListener('playing', checkReady);
+                };
+                const checkReady = () => {
+                    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+                        video.videoWidth > 0 && video.videoHeight > 0) {
+                        cleanup();
+                        resolve();
+                    }
+                };
+                video.addEventListener('loadeddata', checkReady);
+                video.addEventListener('playing', checkReady);
+                timeoutId = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('Camera did not provide a video frame. Check camera access and retry.'));
+                }, timeoutMs);
+                checkReady();
+            });
+        }
+
+        function assertCameraFrameIsVisible() {
+            if (!video.videoWidth || !video.videoHeight) {
+                throw new Error('Camera did not provide a video frame. Check camera access and retry.');
+            }
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let brightnessTotal = 0;
+            let brightnessSquaredTotal = 0;
+            let samples = 0;
+            for (let index = 0; index < pixels.length; index += 64) {
+                const brightness = 0.299 * pixels[index] + 0.587 * pixels[index + 1] + 0.114 * pixels[index + 2];
+                brightnessTotal += brightness;
+                brightnessSquaredTotal += brightness * brightness;
+                samples++;
+            }
+            const averageBrightness = brightnessTotal / samples;
+            const brightnessVariance = brightnessSquaredTotal / samples - averageBrightness * averageBrightness;
+            if (averageBrightness < 4 && brightnessVariance < 2) {
+                throw new Error('Camera feed is black. Check that the lens is uncovered and retry.');
+            }
+        }
 
         paymentForm.addEventListener('submit', function (event) {
             event.preventDefault();
@@ -197,27 +489,40 @@
             if (!Number.isFinite(amount) || amount <= 0 || !receiver) return;
 
             paymentDetails = { amount: amount.toFixed(2), receiver };
-            document.getElementById('paymentSummary').textContent =
-                `₹${paymentDetails.amount} to ${paymentDetails.receiver}`;
+            document.getElementById('paymentSummary').textContent = `₹${paymentDetails.amount} to ${paymentDetails.receiver}`;
             paymentForm.hidden = true;
-            pinForm.hidden = false;
-            setPaymentStep('step-pin');
-            document.getElementById('flowPin').focus();
-        });
-
-        pinForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-            const pinInput = document.getElementById('flowPin');
-            if (!pinForm.reportValidity() || !/^\d{4,6}$/.test(pinInput.value)) return;
-
-            pinInput.value = '';
-            pinForm.hidden = true;
             faceStep.hidden = false;
+            paymentDecision.hidden = true;
+            paymentReview.hidden = true;
             setPaymentStep('step-face');
-            paymentFaceStatus.innerText = stream
-                ? 'Ready. Center your face and capture the liveness sample.'
-                : 'Camera is unavailable. Allow camera access and reload to continue.';
+            resetStatusCards();
+            faceStep.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            autoStartFaceCheck();
         });
+
+        async function autoStartFaceCheck() {
+            let countdown = 2;
+            paymentFaceStatus.innerText = `Starting automatic face verification in ${countdown}s... Look at the camera.`;
+            paymentFaceStatus.style.color = '';
+            let attempts = 0;
+            while ((!stream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) && attempts < 10) {
+                await new Promise(resolve => setTimeout(resolve, 300));
+                attempts++;
+            }
+            if (!stream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+                paymentFaceStatus.innerText = 'Camera is initializing. Allow camera access and click Retry Face Verification.';
+                return;
+            }
+            const interval = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    paymentFaceStatus.innerText = `Starting automatic face verification in ${countdown}s... Look at the camera.`;
+                } else {
+                    clearInterval(interval);
+                    runPaymentFaceCheck();
+                }
+            }, 1000);
+        }
 
         function setPaymentStep(activeStep) {
             document.querySelectorAll('.flow-steps li').forEach(step => {
@@ -225,6 +530,7 @@
                 if (step.id !== activeStep) step.classList.remove('complete');
             });
             const active = document.getElementById(activeStep);
+            if (!active) return;
             let previous = active.previousElementSibling;
             while (previous) {
                 previous.classList.add('complete');
@@ -233,31 +539,43 @@
         }
 
         async function runPaymentFaceCheck() {
-            if (!paymentDetails || !stream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+            if (!paymentDetails || !stream) {
                 paymentFaceStatus.innerText = 'Payment details or camera are not ready. Check camera permission and try again.';
                 return;
             }
 
             paymentFaceBtn.disabled = true;
-            paymentFaceStatus.innerText = 'Capturing a face photo and short video...';
+            paymentCompletionAllowed = false;
+            paymentNextBtn.hidden = true;
             const frames = [];
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
 
             try {
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                frames.push(canvas.toDataURL('image/jpeg', 0.7));
+                await waitForCameraFrame();
+                assertCameraFrameIsVisible();
                 for (let i = 0; i < 30; i++) {
+                    if (i < 10) {
+                        paymentFaceStatus.innerText = `Capturing live face (1/3): Look directly at camera (${i + 1}/30)...`;
+                    } else if (i < 20) {
+                        paymentFaceStatus.innerText = `Capturing multi-angle sample (2/3): Turn head slightly & blink (${i + 1}/30)...`;
+                    } else {
+                        paymentFaceStatus.innerText = `Finalizing capture (3/3): Look back at camera (${i + 1}/30)...`;
+                    }
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                    frames.push(canvas.toDataURL('image/jpeg', 0.7));
+                    frames.push(canvas.toDataURL('image/jpeg', 0.75));
                     await new Promise(resolve => setTimeout(resolve, 100));
                 }
 
-                paymentFaceStatus.innerText = 'Running the liveness model...';
+                paymentFaceStatus.innerText = 'Running 3-stage anti-spoofing & database face match...';
                 const response = await fetch('/analyze', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ frames })
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                    body: JSON.stringify({
+                        frames,
+                        receiver: paymentDetails.receiver,
+                        amount: paymentDetails.amount,
+                        auth_attempt_id: crypto.randomUUID(),
+                        mode: 'payment'
+                    })
                 });
                 const data = await response.json();
                 if (!response.ok || data.status !== 'success') {
@@ -266,62 +584,258 @@
 
                 showResults(data.report);
                 showPaymentDecision(data.report);
+                refreshAuditLogs();
             } catch (error) {
                 paymentFaceStatus.innerText = `Face check failed: ${error.message}`;
                 paymentDecision.hidden = false;
                 paymentDecision.className = 'payment-decision fail';
-                document.getElementById('paymentDecisionMessage').textContent =
-                    'Unable to verify. No payment was sent.';
+                document.getElementById('paymentDecisionMessage').textContent = 'Unable to verify. No payment was sent.';
                 paymentNextBtn.hidden = true;
             } finally {
                 paymentFaceBtn.disabled = false;
             }
         }
 
+        function getEmailAlertLine(report) {
+            const alert = report.security_alert;
+            if (!alert || !alert.notifications) return 'Security Alert Status: Not triggered';
+            if (alert.email_sent) return 'SECURITY ALERT EMAIL ACCEPTED BY SMTP; DELIVERY NOT CONFIRMED';
+            return `Email Alert Status: ${alert.notifications.email}`;
+        }
+
         function showPaymentDecision(report) {
             paymentDecision.hidden = false;
             paymentDecision.className = 'payment-decision';
-            if (report.verdict && report.verdict.includes('LIVE')) {
+            paymentNextBtn.hidden = true;
+            paymentCompletionAllowed = false;
+            paymentOwnerName = '';
+
+            updateStatusCards(report);
+
+            const isLive = report.verdict === 'LIVE PERSON';
+            const isSpoof = report.verdict === 'SPOOF DETECTED';
+            const faceMatch = report.face_match || {};
+            const temporal = report.temporal || {};
+            const isMatched = Boolean(faceMatch.matched);
+            const sampleImgSrc = (report.images && report.images.sample) ? `/reports/${report.images.sample}` : '';
+            const roiDiff = Number(temporal.roi_diff);
+            const landmarkVariation = Number(temporal.landmark_std);
+            const headTurnRange = Number(temporal.yaw_range);
+            const movementSummary = [roiDiff, landmarkVariation, headTurnRange].every(Number.isFinite)
+                ? `Measured movement: ROI ${roiDiff.toFixed(3)}, landmark variation ${landmarkVariation.toFixed(4)}, head-turn range ${headTurnRange.toFixed(4)}.`
+                : 'Movement measurements are unavailable.';
+            const container = document.getElementById('paymentDecisionMessage');
+            container.replaceChildren();
+
+            if (isLive && isMatched) {
                 paymentDecision.classList.add('pass');
-                document.getElementById('paymentDecisionMessage').textContent =
-                    'LIVENESS CHECK PASSED — account-owner match is not implemented. You may continue to payment review.';
+                paymentCompletionAllowed = true;
+                paymentOwnerName = faceMatch.name;
+
+                container.innerHTML = `
+                    <div class="auth-banner-pass">
+                        <div style="font-size: 1.18em; font-weight: 800;">
+                            ✅ ACCOUNT IDENTITY MATCHED – LIVENESS VERIFIED SUCCESSFULLY
+                        </div>
+                        <ul class="auth-banner-lines">
+                            <li>FACE IDENTITY VERIFIED (${faceMatch.name} · ${faceMatch.similarity})</li>
+                            <li>LIVE PERSON DETECTED</li>
+                            <li>LIVENESS VERIFICATION SUCCESSFUL (${report.confidence})</li>
+                            <li>PAYMENT AUTHENTICATION APPROVED</li>
+                        </ul>
+                        <div style="display: flex; gap: 18px; align-items: center; justify-content: center; margin: 14px 0 4px; background: #ffffff; padding: 12px 16px; border-radius: 12px; border: 1px solid #C8E6C9;">
+                            <div style="text-align: center;">
+                                <img src="${faceMatch.image}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #2E7D32; display: block; margin: 0 auto 4px;" alt="Registered Face">
+                                <strong style="font-size: 0.85em; color: #1B5E20;">${faceMatch.name}</strong>
+                                <div style="font-size: 0.75em; color: #555;">(Database Record #${faceMatch.owner_id || 1})</div>
+                            </div>
+                            <div style="text-align: center; color: #1B5E20; font-weight: 700;">
+                                <div style="font-size: 1.6em; line-height: 1;">↔</div>
+                                <div style="font-size: 0.8em; margin-top: 4px;">MATCHED<br>${faceMatch.similarity}</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <img src="${sampleImgSrc}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #2E7D32; display: block; margin: 0 auto 4px;" alt="Live Face">
+                                <strong style="font-size: 0.85em; color: #1B5E20;">Live Camera</strong>
+                                <div style="font-size: 0.75em; color: #555;">(LIVE / BONAFIDE)</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
                 paymentNextBtn.hidden = false;
-            } else if (report.verdict && report.verdict.includes('SPOOF')) {
+                paymentFaceStatus.innerText = `ACCOUNT IDENTITY MATCHED – LIVENESS VERIFIED SUCCESSFULLY (${faceMatch.name}, ${faceMatch.similarity})`;
+                paymentFaceStatus.style.color = '#1B5E20';
+                playSuccessSound();
+                showNotification(`Account owner matched: ${faceMatch.name} (${faceMatch.similarity})`, 'success');
+            } else if (!isMatched && faceMatch.detected) {
                 paymentDecision.classList.add('fail');
-                document.getElementById('paymentDecisionMessage').textContent =
-                    'REJECTED — liveness check failed. You cannot continue to payment review.';
+                const emailLine = getEmailAlertLine(report);
+                const mismatchNote = faceMatch.other_db_match
+                    ? `Closest database profile: ${faceMatch.other_db_match} (not authorized for this signed-in account).`
+                    : 'Captured face does not match the registered account owner.';
+                const rawMatchScore = Number(faceMatch.raw_score);
+                const requiredMatchScore = Number(faceMatch.threshold);
+                const matchScoreLine = Number.isFinite(rawMatchScore) && Number.isFinite(requiredMatchScore)
+                    ? `Face similarity score: ${rawMatchScore.toFixed(3)} (required: ${requiredMatchScore.toFixed(3)})`
+                    : `Face similarity score: ${faceMatch.similarity || 'unavailable'}`;
+
+                container.innerHTML = `
+                    <div class="auth-banner-fail">
+                        <div style="font-size: 1.18em; font-weight: 800;">
+                            🚨 UNAUTHORIZED PERSON DETECTED!<br>
+                            ACCOUNT IDENTITY MISMATCH<br>
+                            PAYMENT BLOCKED FOR SECURITY REASONS
+                        </div>
+                        <ul class="auth-banner-lines">
+                            <li>UNAUTHORIZED PERSON DETECTED</li>
+                            <li>FACE IDENTITY MISMATCH</li>
+                            <li>PAYMENT BLOCKED</li>
+                            <li>${matchScoreLine}</li>
+                            <li>${emailLine}</li>
+                        </ul>
+                        <p style="margin: 10px 0 0; font-weight: 600;">${mismatchNote}</p>
+                        <p style="margin: 8px 0 0;">If this is you, re-enroll a clear, front-facing image in <a href="/profile">Profile</a> and retry. Liveness and account identity are checked separately.</p>
+                        ${sampleImgSrc ? `<img src="${sampleImgSrc}" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #c62828; display: block; margin: 12px auto 0;" alt="Unauthorized captured person">` : ''}
+                    </div>
+                `;
                 paymentNextBtn.hidden = true;
+                paymentFaceStatus.innerText = 'UNAUTHORIZED PERSON DETECTED! PAYMENT BLOCKED FOR SECURITY REASONS.';
+                paymentFaceStatus.style.color = '#B71C1C';
+                playAlertSound();
+                showNotification(`Unauthorized person detected! Payment blocked. ${emailLine}`, 'alert');
+            } else if (isSpoof) {
+                paymentDecision.classList.add('fail');
+                const emailLine = getEmailAlertLine(report);
+                container.innerHTML = `
+                    <div class="auth-banner-fail">
+                        <div style="font-size: 1.18em; font-weight: 800;">
+                            🚨 ${isMatched ? 'ACCOUNT IDENTITY MATCHED, BUT LIVENESS CHECK FAILED' : 'SPOOF DETECTED; ACCOUNT IDENTITY NOT MATCHED'}
+                        </div>
+                        <p style="margin: 8px 0 0;">
+                            ${isMatched
+                                ? `The face resembles ${faceMatch.name} (${faceMatch.similarity}), but presentation attack / spoof signals were detected. Payment is blocked.`
+                                : 'Presentation attack signals were detected. Payment is blocked.'}
+                        </p>
+                        <ul class="auth-banner-lines">
+                            <li>LIVENESS STATUS: SPOOF (${report.confidence})</li>
+                            <li>${movementSummary}</li>
+                            <li>PAYMENT BLOCKED</li>
+                            <li>${emailLine}</li>
+                        </ul>
+                        <p style="margin: 8px 0 0;">Face identity and liveness are separate checks. Follow the camera prompts to turn your head slightly and blink, then retry. A matching identity alone cannot verify a live person.</p>
+                    </div>
+                `;
+                paymentNextBtn.hidden = true;
+                paymentFaceStatus.innerText = isMatched
+                    ? 'Security Alert: Account identity matched, but liveness check failed. Payment blocked.'
+                    : 'Security Alert: Spoof detected. Payment blocked.';
+                paymentFaceStatus.style.color = '#B71C1C';
+                playAlertSound();
+                showNotification(`Spoof detected! Payment blocked. ${emailLine}`, 'alert');
             } else {
                 paymentDecision.classList.add('uncertain');
-                document.getElementById('paymentDecisionMessage').textContent =
-                    'UNABLE TO VERIFY — the result was inconclusive. You cannot continue to payment review.';
+                container.innerHTML = `
+                    <strong>⚠️ Verification Inconclusive — Payment Blocked</strong>
+                    <p style="margin: 8px 0 0;">
+                        ${report.quality_warning
+                            ? 'Image quality is too low to determine liveness. Move into brighter lighting, look directly at the camera, and retry.'
+                            : 'Could not confirm both face identity and liveness. Center your face and retry.'}
+                    </p>
+                `;
                 paymentNextBtn.hidden = true;
+                paymentFaceStatus.innerText = 'Verification inconclusive. Improve lighting, center your face, and retry.';
+                paymentFaceStatus.style.color = '#e65100';
             }
-            paymentFaceStatus.innerText = `Liveness model result: ${report.verdict || 'Unknown'}`;
             setPaymentStep('step-face');
         }
 
         function showPaymentReview() {
-            if (!paymentDetails || paymentNextBtn.hidden) return;
+            if (!paymentDetails || paymentNextBtn.hidden || !paymentCompletionAllowed) return;
             paymentReview.hidden = false;
             document.getElementById('paymentReviewSummary').textContent =
-                `Amount: ₹${paymentDetails.amount} · Receiver: ${paymentDetails.receiver}`;
+                `Verified Owner: ${paymentOwnerName} · Amount: ₹${paymentDetails.amount} · Receiver: ${paymentDetails.receiver}`;
             setPaymentStep('step-review');
             paymentReview.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        function completePaymentSimulation() {
-            if (!paymentDetails || paymentReview.hidden) return;
-            const completedAt = new Date();
-            document.getElementById('receiptAmount').textContent =
-                new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(paymentDetails.amount));
-            document.getElementById('receiptReceiver').textContent = paymentDetails.receiver;
-            document.getElementById('receiptDate').textContent = completedAt.toLocaleString();
-            document.getElementById('receiptReference').textContent = `SIM-${completedAt.getTime()}`;
-            document.getElementById('paymentReviewDetails').hidden = true;
-            document.getElementById('paymentReceipt').hidden = false;
-            setPaymentStep('step-complete');
-            document.getElementById('paymentReceipt').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        async function completePayment() {
+            if (!paymentDetails || paymentReview.hidden || !paymentCompletionAllowed) return;
+            const btn = document.getElementById('completePaymentBtn');
+            btn.disabled = true;
+            try {
+                const response = await fetch('/complete_payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                    body: JSON.stringify({
+                        receiver: paymentDetails.receiver,
+                        amount: paymentDetails.amount
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok || result.status !== 'success') {
+                    throw new Error(result.error || 'Payment authorization rejected.');
+                }
+                document.getElementById('receiptAmount').textContent =
+                    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(paymentDetails.amount));
+                document.getElementById('receiptAccountOwner').textContent = result.owner_name || paymentOwnerName;
+                document.getElementById('receiptReceiver').textContent = paymentDetails.receiver;
+                document.getElementById('receiptDate').textContent = result.completed_at;
+                document.getElementById('receiptReference').textContent = result.reference_id;
+                document.getElementById('paymentReviewDetails').hidden = true;
+                document.getElementById('paymentReceipt').hidden = false;
+                setPaymentStep('step-complete');
+                showNotification(`Payment completed (${result.reference_id})`, 'success');
+                document.getElementById('paymentReceipt').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (error) {
+                showNotification(error.message, 'alert');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function refreshAuditLogs() {
+            try {
+                const res = await fetch('/auth_logs');
+                if (!res.ok) return;
+                const data = await res.json();
+                const tbody = document.getElementById('auditLogsBody');
+                if (!tbody || !Array.isArray(data.logs)) return;
+                tbody.innerHTML = '';
+                if (data.logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="color:#68756e;">No verification attempts recorded yet.</td></tr>';
+                    return;
+                }
+                data.logs.forEach(log => {
+                    const tr = document.createElement('tr');
+                    const badgeClass = log.auth_result === 'SUCCESS'
+                        ? 'badge-green'
+                        : (log.auth_result === 'FAILED' || log.auth_result === 'UNAUTHORIZED' ? 'badge-red' : 'badge-orange');
+                    const cells = [
+                        log.created_at,
+                        log.receiver ? `₹${log.amount} → ${log.receiver}` : 'Camera Check',
+                        log.identity_status,
+                        log.liveness_status,
+                        log.liveness_confidence,
+                    ];
+                    cells.forEach(val => {
+                        const td = document.createElement('td');
+                        td.textContent = val;
+                        tr.appendChild(td);
+                    });
+                    const resTd = document.createElement('td');
+                    const badge = document.createElement('span');
+                    badge.className = `badge-pill ${badgeClass}`;
+                    badge.textContent = log.auth_result;
+                    resTd.appendChild(badge);
+                    tr.appendChild(resTd);
+
+                    const alertTd = document.createElement('td');
+                    alertTd.textContent = log.alert_status;
+                    tr.appendChild(alertTd);
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                console.warn('Could not refresh audit logs:', e);
+            }
         }
 
         async function toggleLive() {
@@ -331,7 +845,6 @@
             }
             isLive = !isLive;
             const liveBtn = document.getElementById('liveBtn');
-            
             if (isLive) {
                 liveBtn.innerText = "Stop Live Mode";
                 liveBtn.style.backgroundColor = "#e74c3c";
@@ -349,9 +862,7 @@
         }
 
         async function processLiveFrame() {
-            if (!isLive) return;
-            if (isProcessingLive) return;
-
+            if (!isLive || isProcessingLive) return;
             isProcessingLive = true;
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
@@ -361,63 +872,93 @@
             try {
                 const response = await fetch('/analyze', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ frames: [frameBase64] })
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                    body: JSON.stringify({ frames: [frameBase64], mode: 'live' })
                 });
-                
                 const data = await response.json();
                 if (data.status === 'success') {
                     showResults(data.report);
-                    if (isLive) {
-                        statusDiv.innerText = "Live Mode Active...";
-                    }
+                    updateStatusCards(data.report);
+                    if (isLive) statusDiv.innerText = "Live Mode Active...";
                 }
             } catch (e) {
                 console.error("Live processing error:", e);
                 statusDiv.innerText = "Live Mode Error: " + e.message;
             } finally {
                 isProcessingLive = false;
-                if (isLive) {
-                    setTimeout(processLiveFrame, 500); // Process next frame
-                }
+                if (isLive) setTimeout(processLiveFrame, 500);
             }
         }
 
-        // Init Camera
         async function initCamera() {
+            const retryBtn = document.getElementById('retryCamBtn');
             try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } });
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                statusDiv.innerText = "Requesting camera access...";
+                statusDiv.style.color = "";
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } });
+                } catch (firstErr) {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                }
                 video.srcObject = stream;
+                video.muted = true;
+                await video.play();
+                await waitForCameraFrame();
+                statusDiv.innerText = "Ready";
+                statusDiv.style.color = "";
+                if (retryBtn) retryBtn.style.display = "none";
+                if (paymentFaceStatus) {
+                    paymentFaceStatus.innerText = 'Ready. Center your face and capture the liveness sample.';
+                }
             } catch (e) {
-                statusDiv.innerText = "Error accessing camera: " + e.message;
+                console.error("Camera access error:", e);
+                let message = e.message;
+                if (e.name === 'NotReadableError' || message.includes('Device in use')) {
+                    message = "Device in use by another app or tab. Close it and click Retry Camera.";
+                } else if (e.name === 'NotAllowedError') {
+                    message = "Permission denied. Allow camera access in your browser.";
+                }
+                statusDiv.innerText = "Error accessing camera: " + message;
                 statusDiv.style.color = "red";
+                if (retryBtn) retryBtn.style.display = "inline-block";
             }
         }
         initCamera();
 
+        window.addEventListener('beforeunload', () => {
+            if (stream) stream.getTracks().forEach(track => track.stop());
+        });
+
         async function startCapture() {
             if (!stream) return;
-
             startBtn.disabled = true;
             statusDiv.innerText = "Capturing 60 frames...";
             resultsArea.style.opacity = "0.5";
 
             const frames = [];
             const maxFrames = 60;
-            const interval = 33; // ~30 FPS
+            const interval = 33;
 
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
+            try {
+                await waitForCameraFrame();
+                assertCameraFrameIsVisible();
+            } catch (error) {
+                statusDiv.innerText = error.message;
+                statusDiv.style.color = "red";
+                startBtn.disabled = false;
+                return;
+            }
 
             let count = 0;
             const captureInterval = setInterval(() => {
                 ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                // Get Base64
-                frames.push(canvas.toDataURL('image/jpeg', 0.8)); // 0.8 quality to reduce size
-
+                frames.push(canvas.toDataURL('image/jpeg', 0.8));
                 count++;
                 statusDiv.innerText = `Capturing... ${count}/${maxFrames}`;
-
                 if (count >= maxFrames) {
                     clearInterval(captureInterval);
                     sendData(frames);
@@ -427,50 +968,68 @@
 
         async function sendData(frames) {
             statusDiv.innerText = "Processing on server... Please wait.";
-
             try {
                 const response = await fetch('/analyze', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ frames: frames })
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                    body: JSON.stringify({ frames, mode: 'manual' })
                 });
-
                 const data = await response.json();
-
                 if (data.status === 'success') {
                     showResults(data.report);
+                    updateStatusCards(data.report);
+                    refreshAuditLogs();
+                    if (data.report.verdict === 'LIVE PERSON' && data.report.face_match && data.report.face_match.matched) {
+                        playSuccessSound();
+                        showNotification(`Live person matched: ${data.report.face_match.name}`, 'success');
+                    } else if (data.report.verdict === 'LIVE PERSON') {
+                        playAlertSound();
+                        showNotification('Live person detected, but account owner NOT matched!', 'alert');
+                    } else if (data.report.verdict === 'SPOOF DETECTED') {
+                        playAlertSound();
+                        showNotification('Spoof detected; verification failed!', 'alert');
+                    }
                 } else {
                     statusDiv.innerText = "Analysis Failed: " + (data.error || "Unknown Error");
                 }
             } catch (e) {
                 statusDiv.innerText = "Network Error: " + e.message;
-                console.error(e);
             } finally {
                 startBtn.disabled = false;
             }
         }
 
         function showResults(report) {
-            if (!isLive) {
-                statusDiv.innerText = "Analysis Complete.";
-            }
+            if (!isLive) statusDiv.innerText = "Analysis Complete.";
             resultsArea.style.opacity = "1";
             resultsArea.style.pointerEvents = "auto";
 
-            // Update Verdict
             const vBox = document.getElementById('verdict');
-            vBox.innerText = report.verdict;
-            vBox.className = "verdict-box " + (
-                report.verdict.includes("LIVE") ? "pass" :
-                    report.verdict.includes("SPOOF") ? "fail" : "uncertain"
-            );
+            const isMatched = report.face_match && report.face_match.matched;
+            if (report.verdict === "LIVE PERSON") {
+                if (isMatched) {
+                    vBox.innerText = "ACCOUNT OWNER MATCHED (LIVE / BONAFIDE)";
+                    vBox.className = "verdict-box pass";
+                } else {
+                    vBox.innerText = "UNAUTHORIZED PERSON — ACCOUNT NOT MATCHED";
+                    vBox.className = "verdict-box fail";
+                }
+            } else if (report.verdict === "SPOOF DETECTED") {
+                vBox.innerText = isMatched
+                    ? "ACCOUNT IDENTITY MATCHED — LIVENESS FAILED (SPOOF)"
+                    : "SPOOF DETECTED — NOT LIVE";
+                vBox.className = "verdict-box fail";
+            } else {
+                vBox.innerText = report.quality_warning
+                    ? "IMAGE QUALITY TOO LOW — RETRY"
+                    : (report.verdict || "UNVERIFIED");
+                vBox.className = "verdict-box uncertain";
+            }
 
-            // Metrics
             document.getElementById('score-blur').innerText = report.metrics.avg_blur;
             document.getElementById('score-fft').innerText = report.metrics.avg_fft_ratio;
             document.getElementById('score-conf').innerText = report.confidence;
 
-            // Images
             if (report.images) {
                 const ts = new Date().getTime();
                 if (report.images.sample) {
@@ -485,7 +1044,21 @@
                 }
             }
 
-            // Text Report
+            const matchedContainer = document.getElementById('matched-owner-container');
+            const matchedImg = document.getElementById('img-matched');
+            const matchedTitle = document.getElementById('matched-owner-title');
+            if (matchedContainer && matchedImg) {
+                if (report.face_match && report.face_match.matched && report.face_match.image) {
+                    matchedTitle.innerText = `Matched Owner (${report.face_match.name})`;
+                    matchedImg.src = report.face_match.image;
+                    matchedImg.style.display = "block";
+                    matchedContainer.style.display = "block";
+                } else {
+                    matchedImg.style.display = "none";
+                    matchedContainer.style.display = "none";
+                }
+            }
+
             fetch("/reports/" + report.id + ".txt?t=" + new Date().getTime())
                 .then(r => r.text())
                 .then(text => {
@@ -493,58 +1066,44 @@
                 });
         }
 
-        // ========== VIDEO UPLOAD FUNCTIONALITY ==========
+        // Video Upload Support
         const videoInput = document.getElementById('videoInput');
         const uploadBtn = document.getElementById('uploadBtn');
         const videoStatus = document.getElementById('videoStatus');
         const selectedFileName = document.getElementById('selectedFileName');
         const dropZone = document.getElementById('dropZone');
-
         let selectedVideoFile = null;
 
-        dropZone.addEventListener('click', function () {
-            videoInput.click();
-        });
-
-        dropZone.addEventListener('keydown', function (e) {
+        dropZone.addEventListener('click', () => videoInput.click());
+        dropZone.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 videoInput.click();
             }
         });
-
-        // Handle file selection
-        videoInput.addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (file) {
-                selectVideoFile(file);
-            }
+        videoInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) selectVideoFile(e.target.files[0]);
         });
-
-        // Drag and drop handlers
-        dropZone.addEventListener('dragover', function (e) {
+        dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
             dropZone.style.borderColor = '#2E7D32';
             dropZone.style.background = '#E8F5E9';
         });
-
-        dropZone.addEventListener('dragleave', function (e) {
+        dropZone.addEventListener('dragleave', (e) => {
             e.preventDefault();
             dropZone.style.borderColor = '#A5D6A7';
             dropZone.style.background = '#fafafa';
         });
-
-        dropZone.addEventListener('drop', function (e) {
+        dropZone.addEventListener('drop', (e) => {
             e.preventDefault();
             dropZone.style.borderColor = '#A5D6A7';
             dropZone.style.background = '#fafafa';
-
             const file = e.dataTransfer.files[0];
             if (file && (file.type.startsWith('video/') || /\.(mp4|avi|mov|mkv|webm)$/i.test(file.name))) {
                 selectVideoFile(file);
             } else {
-                videoStatus.innerText = 'Please drop a valid video file';
-                videoStatus.style.color = '#ff6b6b';
+                videoStatus.innerText = 'Please drop a valid video file.';
+                videoStatus.style.color = '#b71c1c';
             }
         });
 
@@ -557,31 +1116,25 @@
         }
 
         async function uploadVideo() {
-            if (!selectedVideoFile) {
-                videoStatus.innerText = 'Please select a video file first';
-                return;
-            }
-
+            if (!selectedVideoFile) return;
             uploadBtn.disabled = true;
-            videoStatus.innerText = 'Uploading and processing... Please wait.';
-            videoStatus.style.color = '#ffc107';
-            resultsArea.style.opacity = "0.5";
-
+            videoStatus.innerText = 'Uploading and analyzing video...';
+            videoStatus.style.color = '#e65100';
             try {
                 const formData = new FormData();
                 formData.append('video', selectedVideoFile);
-
                 const response = await fetch('/analyze_video', {
                     method: 'POST',
+                    headers: { 'X-CSRF-Token': csrfToken },
                     body: formData
                 });
-
                 const data = await response.json();
-
-                if (data.status === 'success') {
-                    videoStatus.innerText = 'Analysis Complete!';
+                if (response.ok && data.status === 'success') {
+                    videoStatus.innerText = 'Video analysis complete!';
                     videoStatus.style.color = '#2E7D32';
                     showResults(data.report);
+                    updateStatusCards(data.report);
+                    refreshAuditLogs();
                 } else {
                     videoStatus.innerText = 'Analysis Failed: ' + (data.error || 'Unknown Error');
                     videoStatus.style.color = '#b71c1c';
@@ -589,7 +1142,6 @@
             } catch (e) {
                 videoStatus.innerText = 'Network Error: ' + e.message;
                 videoStatus.style.color = '#b71c1c';
-                console.error(e);
             } finally {
                 uploadBtn.disabled = false;
             }

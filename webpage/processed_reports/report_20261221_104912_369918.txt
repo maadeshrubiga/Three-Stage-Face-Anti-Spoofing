@@ -1,0 +1,18 @@
+Live Analysis Report: report_20261221_104912_369918
+========================================
+Verdict: SPOOF DETECTED (SPOOF)
+Liveness Confidence: 68.2%
+Authentication Result: FAILED
+Account Match: Account Owner Matched (Maadesh); liveness check failed
+Matched Identity: Maadesh (Similarity: 99.0%)
+------------------------------
+Metrics (Avg of 30 frames):
+  - Blur Score: 111.51 (Target > 50)
+  - FFT Ratio: 0.2984 (Target < 0.35)
+  - FFT Moire Peak: 18.74 (Target < 22.0)
+  - Model S2 Score: 0.6656 (Target > 0.5)
+  - Stage 3 Temporal: ROI Diff=3.255, Landmark Var=0.0081, Yaw Range=0.0723
+------------------------------
+Breakdown:
+  - Frames Processed: 30
+  - Stage 1 (Face) Avg: 0.0000

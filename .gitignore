@@ -1,6 +1,9 @@
 .venv/
 venv/
 webpage/venv/
+webpage/instance/
+.env
+webpage/.env
 __pycache__/
 **/__pycache__/
 *.py[cod]

@@ -1,0 +1,13 @@
+Live Analysis Report: report_20261030_150905_071939
+========================================
+Verdict: LIVE PERSON
+Confidence: 65.6%
+------------------------------
+Metrics (Avg of 31 frames):
+  - Blur Score: 143.66 (Target > 50)
+  - FFT Ratio: 0.2493 (Target < 0.35)
+  - Model S2 Score: 0.0262 (Target > 0.5)
+------------------------------
+Breakdown:
+  - Frames Processed: 31
+  - Stage 1 (Face) Avg: 0.0000 (Target > 0.85, < 0.10 is Spoof)

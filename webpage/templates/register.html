@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create account | Face Authentication</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="bubble-container" aria-hidden="true">
+        <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+        <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    </div>
+    <main class="auth-card">
+        <h1>Create account</h1>
+        <p class="auth-intro">Create your sign-in to use Face Authentication Payment.</p>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-message" role="alert">
+                    {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <form class="auth-form" method="post">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <label for="full_name">Full name</label>
+            <input id="full_name" name="full_name" type="text" autocomplete="name"
+                maxlength="80" required autofocus>
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username"
+                minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]+"
+                aria-describedby="username-help" required>
+            <small id="username-help">3–32 letters, numbers, dots, underscores or hyphens.</small>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password"
+                minlength="10" maxlength="128" required>
+            <small>Use at least 10 characters.</small>
+            <button type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </main>
+</body>
+</html>

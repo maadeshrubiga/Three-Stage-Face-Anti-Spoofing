@@ -1,0 +1,14 @@
+Live Analysis Report: report_20261209_110845_033367
+========================================
+Verdict: SPOOF DETECTED
+Confidence: 97.6%
+Account Match: Account Owner NOT Matched (Spoof Detected)
+------------------------------
+Metrics (Avg of 31 frames):
+  - Blur Score: 164.98 (Target > 50)
+  - FFT Ratio: 0.2596 (Target < 0.35)
+  - Model S2 Score: 0.0045 (Target > 0.5)
+------------------------------
+Breakdown:
+  - Frames Processed: 31
+  - Stage 1 (Face) Avg: 0.0000 (Target > 0.85, < 0.10 is Spoof)

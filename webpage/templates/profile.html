@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Profile | Face Authentication</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="bubble-container" aria-hidden="true">
+        <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+        <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    </div>
+    <main class="auth-card profile-card">
+        <nav class="profile-nav" aria-label="Main navigation">
+            <a href="{{ url_for('index') }}">← Back to Payment</a>
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="link-button" type="submit">Sign out</button>
+            </form>
+        </nav>
+        <h1>Your profile</h1>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-message" role="status">
+                    {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <section class="profile-identity" aria-label="Account information">
+            <p><strong>Name</strong><span>{{ user.full_name }}</span></p>
+            <p><strong>Username</strong><span>{{ user.username }}</span></p>
+            {% if alert_config %}
+            <p><strong>Email alerts (SMTP)</strong><span>{{ "Configured" if alert_config.email_configured else "Not configured (add SMTP_* to webpage/.env)" }}</span></p>
+            <p><strong>Active recipient email</strong><span>{{ bank.email or alert_config.default_recipient or "Not set (add email below or SECURITY_ALERT_RECIPIENT in webpage/.env)" }}</span></p>
+            <p><strong>Voice-call alerts (Twilio)</strong><span>{{ "Configured" if alert_config.call_configured else "Not configured (add TWILIO_* to webpage/.env)" }}</span></p>
+            {% endif %}
+        </section>
+        <form class="auth-form" method="post">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <h2>Security alert contacts</h2>
+            <p class="privacy-note">Add your mobile-accessible email address and phone number to receive security alerts whenever an unknown person or spoof attack is detected. Configure SMTP credentials in <code>webpage/.env</code> (see <code>NOTIFICATIONS.md</code>).</p>
+            <label for="email">Email for security alerts</label>
+            <input id="email" name="email" type="email" maxlength="254"
+                autocomplete="email" value="{{ bank.email }}" placeholder="you@example.com">
+            <label for="phone">Phone for voice-call security alerts</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel"
+                pattern="\+[1-9][0-9]{7,14}" maxlength="16" autocomplete="tel"
+                value="{{ bank.phone }}" placeholder="+919876543210">
+            <h2>Bank details</h2>
+            <p class="privacy-note">For security, only enter the last four account digits. Never enter your full account number, PIN, CVV or OTP.</p>
+            <label for="account_holder">Account holder name</label>
+            <input id="account_holder" name="account_holder" type="text" maxlength="80"
+                autocomplete="off" value="{{ bank.account_holder }}" placeholder="Name on account">
+            <label for="bank_name">Bank name</label>
+            <input id="bank_name" name="bank_name" type="text" maxlength="80"
+                autocomplete="off" value="{{ bank.bank_name }}" placeholder="Bank name">
+            <label for="account_last4">Account number (last 4 digits only)</label>
+            <input id="account_last4" name="account_last4" type="text" inputmode="numeric"
+                pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="off"
+                value="{{ bank.account_last4 }}" placeholder="••••">
+            <label for="ifsc">IFSC code</label>
+            <input id="ifsc" name="ifsc" type="text" pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}"
+                minlength="11" maxlength="11" autocomplete="off" value="{{ bank.ifsc }}"
+                placeholder="ABCD0123456">
+            <button type="submit">Save profile</button>
+        </form>
+
+        <div style="margin-top: 12px;">
+            <button id="testEmailBtn" type="button" class="secondary-btn">Send Test Alert Email</button>
+            <p id="testEmailStatus" role="status" aria-live="polite" style="margin: 8px 0 0;"></p>
+        </div>
+
+        <section class="face-enrollment" aria-labelledby="face-enrollment-title">
+            <h2 id="face-enrollment-title">Multi-angle face enrollment</h2>
+            <p>Enroll your primary front face in even light, with your face centered and clearly visible. If your live face is incorrectly reported as unauthorized, capture the front face again here; it replaces the saved front enrollment. Optional left/right angles can improve multi-angle matching. Only this account's enrolled face can authorize payments.</p>
+            {% if primary_face %}
+            <p><strong>Primary enrolled photo:</strong> {{ primary_face.image_filename }}
+                {% if enrolled_angles %} · Angles enrolled: {{ enrolled_angles | join(', ') }}{% endif %}
+            </p>
+            {% endif %}
+            <video id="enrollmentCamera" autoplay playsinline></video>
+            <canvas id="enrollmentCanvas" hidden></canvas>
+            <div class="angle-enroll-row">
+                <button id="enrollmentStart" type="button">Start camera</button>
+                <button id="enrollmentCapture" type="button" data-angle="front">Capture Front (Primary)</button>
+                <button type="button" class="secondary-btn angle-btn" data-angle="left">Capture Left Angle</button>
+                <button type="button" class="secondary-btn angle-btn" data-angle="right">Capture Right Angle</button>
+            </div>
+            <p id="enrollmentStatus" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+    <script>
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const enrollmentCamera = document.getElementById('enrollmentCamera');
+        const enrollmentCanvas = document.getElementById('enrollmentCanvas');
+        const enrollmentStatus = document.getElementById('enrollmentStatus');
+        let enrollmentStream = null;
+
+        document.getElementById('enrollmentStart').addEventListener('click', async () => {
+            try {
+                enrollmentStream = await navigator.mediaDevices.getUserMedia({video: true});
+                enrollmentCamera.srcObject = enrollmentStream;
+                enrollmentStatus.textContent = 'Camera ready. Center your face and capture.';
+            } catch (error) {
+                enrollmentStatus.textContent = 'Camera access was denied or unavailable.';
+            }
+        });
+
+        async function captureAndEnroll(angle) {
+            if (!enrollmentStream || enrollmentCamera.readyState < 2) {
+                enrollmentStatus.textContent = 'Start the camera first.';
+                return;
+            }
+            enrollmentCanvas.width = enrollmentCamera.videoWidth;
+            enrollmentCanvas.height = enrollmentCamera.videoHeight;
+            enrollmentCanvas.getContext('2d').drawImage(enrollmentCamera, 0, 0);
+            const image = enrollmentCanvas.toDataURL('image/jpeg', 0.9);
+            enrollmentStatus.textContent = `Enrolling ${angle} angle...`;
+            const response = await fetch('/enroll_face', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify({image, angle})
+            }).catch(() => null);
+            if (!response) {
+                enrollmentStatus.textContent = 'Face enrollment failed.';
+                return;
+            }
+            const result = await response.json();
+            enrollmentStatus.textContent = response.ok ? result.message : result.error;
+        }
+
+        document.getElementById('enrollmentCapture').addEventListener('click', () => captureAndEnroll('front'));
+        document.querySelectorAll('.angle-btn').forEach(btn => {
+            btn.addEventListener('click', () => captureAndEnroll(btn.dataset.angle));
+        });
+
+        document.getElementById('testEmailBtn').addEventListener('click', async () => {
+            const statusEl = document.getElementById('testEmailStatus');
+            statusEl.textContent = 'Sending test security alert email...';
+            const response = await fetch('/test_alert_email', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrfToken }
+            }).catch(() => null);
+            if (!response) {
+                statusEl.textContent = 'Network error sending test email.';
+                return;
+            }
+            const result = await response.json();
+            statusEl.textContent = response.ok ? result.message : result.error;
+            statusEl.style.color = response.ok ? '#1B5E20' : '#B71C1C';
+        });
+    </script>
+</body>
+</html>

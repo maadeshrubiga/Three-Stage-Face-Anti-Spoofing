@@ -1,0 +1,18 @@
+Live Analysis Report: report_20261221_095324_861952
+========================================
+Verdict: LIVE PERSON (LIVE / BONAFIDE)
+Liveness Confidence: 95.2%
+Authentication Result: UNAUTHORIZED
+Account Match: Unauthorized Person Detected (Account Identity NOT Matched)
+Matched Identity: Maadesh (Similarity: 13.2%)
+------------------------------
+Metrics (Avg of 1 frames):
+  - Blur Score: 102.40 (Target > 50)
+  - FFT Ratio: 0.2994 (Target < 0.35)
+  - FFT Moire Peak: 19.15 (Target < 22.0)
+  - Model S2 Score: 0.5998 (Target > 0.5)
+  - Stage 3 Temporal: ROI Diff=0.0, Landmark Var=0.0, Yaw Range=0.0
+------------------------------
+Breakdown:
+  - Frames Processed: 1
+  - Stage 1 (Face) Avg: 0.0000

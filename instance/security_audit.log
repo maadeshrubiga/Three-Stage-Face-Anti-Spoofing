@@ -1,0 +1,192 @@
+2026-12-21 09:37:47,117 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:37:47,120 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 09:37:47,232 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:37:47,253 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 09:37:47,254 [INFO] PAYMENT_COMPLETED user_id=1 owner='Maadesh Rubiga' receiver='Rubiga' amount='500.00' ref=UPI-1797826067254
+2026-12-21 09:37:47,255 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:37:47,714 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:37:48,173 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:37:48,320 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:38:01,145 [INFO] AUTH_ATTEMPT user_id=11 receiver='Rubiga' amount='5000.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=97.8% result=SUCCESS alert=none
+2026-12-21 09:38:01,147 [INFO] PAYMENT_COMPLETED user_id=11 owner='Maadesh Rubiga' receiver='Rubiga' amount='5000.00' ref=UPI-1797826081147
+2026-12-21 09:38:05,805 [WARNING] SECURITY_ALERT user_id=11 type=account_mismatch email_status=sent call_status=not initiated (add a phone number in your profile)
+2026-12-21 09:38:05,816 [INFO] AUTH_ATTEMPT user_id=11 receiver='Attacker' amount='50000.00' identity=UNAUTHORIZED liveness=LIVE / BONAFIDE conf=95.2% result=UNAUTHORIZED alert=sent
+2026-12-21 09:38:05,819 [WARNING] PAYMENT_BLOCKED user_id=11 reason=missing_verification
+2026-12-21 09:38:13,291 [WARNING] SECURITY_ALERT user_id=11 type=account_mismatch email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 09:38:13,303 [INFO] AUTH_ATTEMPT user_id=11 receiver='Rubiga' amount='5000.00' identity=UNAUTHORIZED liveness=SPOOF conf=97.8% result=FAILED alert=suppressed (cooldown active)
+2026-12-21 09:38:15,743 [INFO] AUTH_ATTEMPT user_id=11 receiver='Rubiga' amount='5000.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=99.3% result=SUCCESS alert=none
+2026-12-21 09:38:15,746 [INFO] PAYMENT_COMPLETED user_id=11 owner='Maadesh Rubiga' receiver='Rubiga' amount='5000.00' ref=UPI-1797826095746
+2026-12-21 09:39:05,491 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:39:05,494 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 09:39:05,597 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:39:05,619 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 09:39:05,620 [INFO] PAYMENT_COMPLETED user_id=1 owner='Maadesh Rubiga' receiver='Rubiga' amount='500.00' ref=UPI-1797826145620
+2026-12-21 09:39:06,140 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:39:06,492 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:39:06,594 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 09:39:22,116 [INFO] AUTH_ATTEMPT user_id=11 receiver='Rubiga' amount='5000.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=97.8% result=SUCCESS alert=none
+2026-12-21 09:39:22,120 [INFO] PAYMENT_COMPLETED user_id=11 owner='Maadesh Rubiga' receiver='Rubiga' amount='5000.00' ref=UPI-1797826162120
+2026-12-21 09:39:26,294 [WARNING] SECURITY_ALERT user_id=11 type=account_mismatch email_status=sent call_status=not initiated (add a phone number in your profile)
+2026-12-21 09:39:26,310 [INFO] AUTH_ATTEMPT user_id=11 receiver='Attacker' amount='50000.00' identity=UNAUTHORIZED liveness=LIVE / BONAFIDE conf=95.2% result=UNAUTHORIZED alert=sent
+2026-12-21 09:39:26,313 [WARNING] PAYMENT_BLOCKED user_id=11 reason=missing_verification
+2026-12-21 09:39:34,888 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (configure your email in Profile or SECURITY_ALERT_RECIPIENT) call_status=not initiated (add a phone number in your profile)
+2026-12-21 09:39:34,901 [INFO] AUTH_ATTEMPT user_id=11 receiver='Rubiga' amount='5000.00' identity=UNAUTHORIZED liveness=SPOOF conf=97.8% result=FAILED alert=not sent (configure your email in Profile or SECURITY_ALERT_RECIPIENT)
+2026-12-21 09:39:37,860 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 09:39:37,872 [INFO] AUTH_ATTEMPT user_id=11 receiver='Rubiga' amount='5000.00' identity=SUCCESS liveness=SPOOF conf=59.2% result=FAILED alert=suppressed (cooldown active)
+2026-12-21 09:39:37,874 [WARNING] PAYMENT_BLOCKED user_id=11 reason=missing_verification
+2026-12-21 09:46:18,180 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:46:18,184 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 09:46:18,307 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:46:18,321 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 09:46:18,322 [INFO] PAYMENT_COMPLETED user_id=1 owner='Maadesh Rubiga' receiver='Rubiga' amount='500.00' ref=UPI-1797826578322
+2026-12-21 09:46:18,857 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:46:19,258 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:46:19,367 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 09:47:50,060 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:47:50,078 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 09:47:50,079 [INFO] PAYMENT_COMPLETED user_id=1 owner='Maadesh Rubiga' receiver='Rubiga' amount='500.00' ref=UPI-1797826670079
+2026-12-21 09:47:50,200 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:47:50,204 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 09:47:50,219 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:47:50,810 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:47:51,358 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:47:51,477 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=SPOOF DETECTED conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:47:51,493 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:47:51,508 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:47:51,648 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 09:49:13,040 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:49:13,056 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 09:49:13,071 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:13,072 [INFO] PAYMENT_COMPLETED user_id=1 owner='Owner' receiver='Rubiga' amount='500.00' ref=UPI-1797826753072
+2026-12-21 09:49:13,191 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:13,195 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 09:49:13,207 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:13,794 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:14,380 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:14,506 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=SPOOF DETECTED conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:14,523 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:14,538 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:14,682 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 09:49:53,303 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:53,316 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=sent
+2026-12-21 09:49:53,320 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 09:49:53,331 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=suppressed (duplicate authentication attempt)
+2026-12-21 09:49:53,332 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:49:53,425 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:49:53,437 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 09:49:53,449 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:53,449 [INFO] PAYMENT_COMPLETED user_id=1 owner='Owner' receiver='Rubiga' amount='500.00' ref=UPI-1797826793449
+2026-12-21 09:49:53,548 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:53,551 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 09:49:53,561 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:53,681 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=failed (check server logs: SMTPException) call_status=call initiated
+2026-12-21 09:49:54,160 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:54,675 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:49:54,797 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=SPOOF DETECTED conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:54,814 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:54,828 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:49:54,960 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 09:52:27,375 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (configure your email in Profile or SECURITY_ALERT_RECIPIENT) call_status=not initiated (add a phone number in your profile)
+2026-12-21 09:52:27,388 [INFO] AUTH_ATTEMPT user_id=11 receiver='eras' amount='5000.00' identity=UNAUTHORIZED liveness=SPOOF conf=75.6% result=FAILED alert=not sent (configure your email in Profile or SECURITY_ALERT_RECIPIENT)
+2026-12-21 09:53:14,343 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:15,228 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:16,161 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:17,048 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:17,905 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:18,797 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:19,679 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:20,563 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:21,418 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:22,301 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:23,166 [WARNING] SECURITY_ALERT user_id=11 type=account_mismatch email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:24,030 [WARNING] SECURITY_ALERT user_id=11 type=account_mismatch email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:24,871 [WARNING] SECURITY_ALERT user_id=11 type=account_mismatch email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:25,738 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:26,672 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:27,571 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:28,379 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (live preview mode) call_status=not initiated (live preview mode)
+2026-12-21 09:53:44,503 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not sent (configure your email in Profile or SECURITY_ALERT_RECIPIENT) call_status=not initiated (add a phone number in your profile)
+2026-12-21 09:53:44,514 [INFO] AUTH_ATTEMPT user_id=11 receiver='eras' amount='5000.00' identity=UNAUTHORIZED liveness=SPOOF conf=75.6% result=FAILED alert=not sent (configure your email in Profile or SECURITY_ALERT_RECIPIENT)
+2026-12-21 09:56:10,564 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:56:10,575 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=sent
+2026-12-21 09:56:10,580 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 09:56:10,589 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=suppressed (duplicate authentication attempt)
+2026-12-21 09:56:10,592 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:56:10,687 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 09:56:10,709 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 09:56:10,722 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:56:10,723 [INFO] PAYMENT_COMPLETED user_id=1 owner='Owner' receiver='Rubiga' amount='500.00' ref=UPI-1797827170723
+2026-12-21 09:56:10,835 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:56:10,837 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 09:56:10,847 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:56:10,978 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=failed (check server logs: SMTPException) call_status=call initiated
+2026-12-21 09:56:11,459 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:56:11,920 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 09:56:12,024 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=SPOOF DETECTED conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:56:12,035 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:56:12,047 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 09:56:12,181 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 09:59:44,626 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not configured (set SMTP_HOST and SMTP_FROM) call_status=not initiated (add a phone number in your profile)
+2026-12-21 09:59:44,636 [INFO] AUTH_ATTEMPT user_id=11 receiver='Eric' amount='5000.00' identity=SUCCESS liveness=SPOOF conf=68.2% result=FAILED alert=not configured (set SMTP_HOST and SMTP_FROM)
+2026-12-21 10:00:25,295 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 10:00:25,305 [INFO] AUTH_ATTEMPT user_id=11 receiver='Eric' amount='5000.00' identity=SUCCESS liveness=SPOOF conf=98.4% result=FAILED alert=suppressed (cooldown active)
+2026-12-21 10:04:01,316 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 10:04:01,336 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=sent
+2026-12-21 10:04:01,343 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 10:04:01,353 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=suppressed (duplicate authentication attempt)
+2026-12-21 10:04:01,355 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 10:04:01,472 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 10:04:01,486 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 10:04:01,501 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 10:04:01,502 [INFO] PAYMENT_COMPLETED user_id=1 owner='Owner' receiver='Rubiga' amount='500.00' ref=UPI-1797827641502
+2026-12-21 10:04:01,622 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 10:04:01,629 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 10:04:01,642 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 10:04:01,823 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=failed (check server logs: SMTPException) call_status=call initiated
+2026-12-21 10:04:02,425 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 10:04:02,988 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 10:04:03,110 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=SPOOF DETECTED conf=0.0% result=SUCCESS alert=none
+2026-12-21 10:04:03,125 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 10:04:03,141 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 10:04:03,291 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 10:05:42,430 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not configured (set SMTP_HOST and SMTP_FROM) call_status=not initiated (add a phone number in your profile)
+2026-12-21 10:05:42,441 [INFO] AUTH_ATTEMPT user_id=11 receiver='preethii' amount='7000.00' identity=SUCCESS liveness=SPOOF conf=98.9% result=FAILED alert=not configured (set SMTP_HOST and SMTP_FROM)
+2026-12-21 10:06:35,665 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 10:06:35,675 [INFO] AUTH_ATTEMPT user_id=11 receiver='preethii' amount='7000.00' identity=SUCCESS liveness=SPOOF conf=59.2% result=FAILED alert=suppressed (cooldown active)
+2026-12-21 10:07:27,456 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not configured (set SMTP_HOST and SMTP_FROM) call_status=not initiated (add a phone number in your profile)
+2026-12-21 10:07:27,466 [INFO] AUTH_ATTEMPT user_id=11 receiver='preethi' amount='60000.00' identity=SUCCESS liveness=SPOOF conf=96.2% result=FAILED alert=not configured (set SMTP_HOST and SMTP_FROM)
+2026-12-21 10:08:18,731 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=suppressed (cooldown active) call_status=suppressed (cooldown active)
+2026-12-21 10:08:18,742 [INFO] AUTH_ATTEMPT user_id=11 receiver='preethi' amount='60000.00' identity=UNAUTHORIZED liveness=SPOOF conf=97.8% result=FAILED alert=suppressed (cooldown active)
+2026-12-21 10:39:00,656 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not configured (set SMTP_HOST and SMTP_FROM) call_status=not initiated (add a phone number in your profile)
+2026-12-21 10:39:00,668 [INFO] AUTH_ATTEMPT user_id=11 receiver='watson' amount='50000.00' identity=SUCCESS liveness=SPOOF conf=98.6% result=FAILED alert=not configured (set SMTP_HOST and SMTP_FROM)
+2026-12-21 10:49:12,391 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=not configured (set SMTP_HOST and SMTP_FROM) call_status=not initiated (add a phone number in your profile)
+2026-12-21 10:49:12,404 [INFO] AUTH_ATTEMPT user_id=11 receiver='oviya' amount='4500.00' identity=SUCCESS liveness=SPOOF conf=68.2% result=FAILED alert=not configured (set SMTP_HOST and SMTP_FROM)
+2026-12-21 10:58:12,195 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=sent call_status=not initiated (add a phone number in your profile)
+2026-12-21 10:58:12,214 [INFO] AUTH_ATTEMPT user_id=11 receiver='kali' amount='7800.00' identity=SUCCESS liveness=SPOOF conf=98.4% result=FAILED alert=sent
+2026-12-21 11:00:36,477 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 11:00:36,494 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=sent
+2026-12-21 11:00:36,502 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 11:00:36,517 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=UNAUTHORIZED alert=suppressed (duplicate authentication attempt)
+2026-12-21 11:00:36,519 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 11:00:36,635 [WARNING] PAYMENT_BLOCKED user_id=1 reason=missing_verification
+2026-12-21 11:00:36,653 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=SUCCESS liveness=LIVE / BONAFIDE conf=92.0% result=SUCCESS alert=none
+2026-12-21 11:00:36,671 [INFO] AUTH_ATTEMPT user_id=1 receiver='Rubiga' amount='500.00' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 11:00:36,671 [INFO] PAYMENT_COMPLETED user_id=1 owner='Owner' receiver='Rubiga' amount='500.00' ref=UPI-1797831036671
+2026-12-21 11:00:36,794 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 11:00:36,798 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=suppressed (duplicate authentication attempt) call_status=suppressed (duplicate authentication attempt)
+2026-12-21 11:00:36,814 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 11:00:36,987 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=failed (check server logs: SMTPException) call_status=call initiated
+2026-12-21 11:00:37,544 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 11:00:38,108 [WARNING] SECURITY_ALERT user_id=1 type=account_mismatch email_status=sent call_status=call initiated
+2026-12-21 11:00:38,222 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=SPOOF DETECTED conf=0.0% result=SUCCESS alert=none
+2026-12-21 11:00:38,237 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 11:00:38,253 [INFO] AUTH_ATTEMPT user_id=1 receiver='' amount='' identity=UNAUTHORIZED liveness=LIVE PERSON conf=0.0% result=SUCCESS alert=none
+2026-12-21 11:00:38,390 [WARNING] SECURITY_ALERT user_id=1 type=spoof_detected email_status=sent call_status=call initiated
+2026-12-21 11:07:01,386 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=sent call_status=not initiated (add a phone number in your profile)
+2026-12-21 11:07:01,404 [INFO] AUTH_ATTEMPT user_id=11 receiver='lily' amount='6500.00' identity=SUCCESS liveness=SPOOF conf=98.6% result=FAILED alert=sent
+2026-12-21 11:12:37,360 [WARNING] SECURITY_ALERT user_id=11 type=spoof_detected email_status=sent call_status=not initiated (add a phone number in your profile)
+2026-12-21 11:12:37,381 [INFO] AUTH_ATTEMPT user_id=11 receiver='lily' amount='6500.00' identity=SUCCESS liveness=SPOOF conf=97.8% result=FAILED alert=sent
+2026-12-21 11:14:24,868 [WARNING] SECURITY_ALERT user_id=5 type=spoof_detected email_status=sent call_status=not initiated (add a phone number in your profile)
+2026-12-21 11:14:24,894 [INFO] AUTH_ATTEMPT user_id=5 receiver='Rubiga' amount='50000.00' identity=UNAUTHORIZED liveness=SPOOF conf=97.6% result=FAILED alert=sent
+2026-12-21 11:31:19,107 [WARNING] SECURITY_ALERT user_id=5 type=account_mismatch email_status=sent call_status=not initiated (add a phone number in your profile)
+2026-12-21 11:31:19,129 [INFO] AUTH_ATTEMPT user_id=5 receiver='julie' amount='6500.00' identity=UNAUTHORIZED liveness=LIVE / BONAFIDE conf=97.6% result=UNAUTHORIZED alert=sent

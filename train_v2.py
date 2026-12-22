@@ -291,7 +291,7 @@ def train():
         model = ForensicNet().to(DEVICE)
         
     optimizer = optim.AdamW(model.parameters(),lr=2e-4,weight_decay=1e-4)
-    criterion = nn.BCEWithLogitsLoss()
+    criterion = nn.BCELoss() if MODEL_TYPE == "STAGE1" else nn.BCEWithLogitsLoss()
     
     # History tracking
     history = {
@@ -319,7 +319,8 @@ def train():
             optimizer.step()
             
             running_loss += loss.item() * imgs.size(0)
-            predicted = (outputs > 0.5).float()
+            probabilities = outputs if MODEL_TYPE == "STAGE1" else torch.sigmoid(outputs)
+            predicted = (probabilities > 0.5).float()
             correct += (predicted == labels).sum().item()
             total += labels.size(0)
             
@@ -343,7 +344,8 @@ def train():
                 loss = criterion(outputs, labels)
                 
                 val_running_loss += loss.item() * imgs.size(0)
-                predicted = (outputs > 0.5).float()
+                probabilities = outputs if MODEL_TYPE == "STAGE1" else torch.sigmoid(outputs)
+                predicted = (probabilities > 0.5).float()
                 
                 val_correct += (predicted == labels).sum().item()
                 val_total += labels.size(0)

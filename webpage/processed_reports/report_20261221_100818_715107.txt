@@ -1,0 +1,17 @@
+Live Analysis Report: report_20261221_100818_715107
+========================================
+Verdict: SPOOF DETECTED (SPOOF)
+Liveness Confidence: 97.8%
+Authentication Result: FAILED
+Account Match: Unauthorized Person / Spoof Detected
+------------------------------
+Metrics (Avg of 30 frames):
+  - Blur Score: 47.21 (Target > 50)
+  - FFT Ratio: 0.2515 (Target < 0.35)
+  - FFT Moire Peak: 32.66 (Target < 22.0)
+  - Model S2 Score: 0.0300 (Target > 0.5)
+  - Stage 3 Temporal: ROI Diff=0.0, Landmark Var=0.0, Yaw Range=0.0
+------------------------------
+Breakdown:
+  - Frames Processed: 30
+  - Stage 1 (Face) Avg: 0.0000
